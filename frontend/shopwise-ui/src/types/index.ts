@@ -44,4 +44,6 @@ export interface AuthResponse {
   email: string;
   fullName: string;
   role: string;
+  id?: number;
+  userId?: number;
 }

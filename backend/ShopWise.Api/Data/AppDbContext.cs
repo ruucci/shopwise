@@ -67,10 +67,12 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Order>(e => {
             e.Property(o => o.Id).HasColumnName("id");
             e.Property(o => o.UserId).HasColumnName("user_id");
+            e.Property(o => o.IdempotencyKey).HasColumnName("idempotency_key");
             e.Property(o => o.Status).HasColumnName("status");
             e.Property(o => o.TotalAmount).HasColumnName("total_amount");
             e.Property(o => o.CreatedAt).HasColumnName("created_at");
             e.Property(o => o.UpdatedAt).HasColumnName("updated_at");
+            e.HasIndex(o => new { o.UserId, o.IdempotencyKey }).IsUnique();
         });
         modelBuilder.Entity<OrderItem>(e => {
             e.Property(oi => oi.Id).HasColumnName("id");

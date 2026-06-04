@@ -10,13 +10,25 @@ export default function CheckoutPage() {
   const { cart } = useCart(user ? 1 : null);
   const navigate = useNavigate();
   const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const placeOrder = async () => {
+    if (isSubmitting) return;
+    setError('');
+    setIsSubmitting(true);
+
+    const idempotencyKey = `cart-${cart?.cartId}`;
+
     try {
-      const res = await api.post<Order>('/orders');
+      const res = await api.post<Order>('/orders', {
+        idempotencyKey,
+        userId: user?.userId ?? user?.id ?? null,
+      });
       navigate(`/orders/${res.data.id}`);
     } catch {
       setError('Failed to place order. Please try again.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -39,7 +51,9 @@ export default function CheckoutPage() {
           <strong>Total: ${cart.total.toFixed(2)}</strong>
         </div>
       </div>
-      <button onClick={placeOrder}>Place Order</button>
+      <button type="button" onClick={placeOrder} disabled={isSubmitting}>
+        {isSubmitting ? 'Placing order…' : 'Place Order'}
+      </button>
     </div>
   );
 }

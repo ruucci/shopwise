@@ -17,3 +17,15 @@ public record OrderItemResponse(
 );
 
 public record CreateOrderRequest(string? ShippingAddress);
+
+public record InventoryErrorResponse(
+    int ProductId,
+    string ProductName,
+    int RequestedQuantity,
+    int AvailableQuantity
+);
+
+public record OrderErrorResponse(
+    string Message,
+    List<InventoryErrorResponse> InventoryErrors
+);
